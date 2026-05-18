@@ -1,0 +1,27 @@
+# Built outputs
+/build/
+app/build/
+
+# Gradle
+.gradle/
+local.properties
+
+# Android Studio IDE files
+*.iml
+.idea/
+*.iws
+*.ipr
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Keystore files (never commit these)
+*.jks
+*.keystore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test results
+app/src/androidTest/assets/

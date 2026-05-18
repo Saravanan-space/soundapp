@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sound Booster</string>
+    <string name="channel_name">Playback</string>
+    <string name="notification_title">Sound Booster</string>
+    <string name="notification_text">Playing audio in background…</string>
+    <string name="btn_max_volume">Maximize Volume</string>
+    <string name="btn_start_service">Start Service</string>
+    <string name="btn_stop_service">Stop Service</string>
+    <string name="btn_pick_sound">Pick MP3</string>
+    <string name="btn_reset_sound">Reset</string>
+</resources>

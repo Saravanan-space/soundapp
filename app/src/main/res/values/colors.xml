@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Colors -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="bg_dark">#FF0F0F1A</color>
+    <color name="card_bg">#FF1A1A2E</color>
+    <color name="accent_purple">#FF7C4DFF</color>
+    <color name="accent_teal">#FF00BCD4</color>
+    <color name="accent_orange">#FFFF6D00</color>
+    <color name="text_secondary">#FF9E9EB8</color>
+    <color name="seekbar_track">#FF2E2E4A</color>
+    <color name="dot_active">#FF00E676</color>
+    <color name="dot_inactive">#FFFF1744</color>
+    <color name="btn_outline_border">#FF3A3A5C</color>
+    <color name="black">#FF000000</color>
+    <!-- Notification icon color -->
+    <color name="colorPrimary">#FF7C4DFF</color>
+    <color name="colorPrimaryDark">#FF5722FF</color>
+    <color name="colorAccent">#FF00BCD4</color>
+</resources>
