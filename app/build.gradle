@@ -27,7 +27,6 @@ android {
                           'proguard-rules.pro'
         }
         debug {
-            applicationIdSuffix ".debug"
             debuggable true
         }
     }
