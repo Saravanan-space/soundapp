@@ -32,17 +32,17 @@ jobs:
         distribution: 'temurin'
 
     # ── 3. Install Gradle 8.3 globally ───────────────────────────────────────
-    - name: 📦 Install Gradle 8.3
+    - name: 📦 Install Gradle 8.7
       run: |
         cd /tmp
-        wget -q https://services.gradle.org/distributions/gradle-8.3-bin.zip -O gradle.zip
+        wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip -O gradle.zip
         unzip -q gradle.zip
-        echo "/tmp/gradle-8.3/bin" >> $GITHUB_PATH
+        echo "/tmp/gradle-8.7/bin" >> $GITHUB_PATH
 
     # ── 4. Generate Gradle wrapper (creates gradlew + wrapper jar) ────────────
     - name: 🔧 Generate Gradle wrapper
       run: |
-        gradle wrapper --gradle-version=8.3 --distribution-type=bin
+        gradle wrapper --gradle-version=8.7 --distribution-type=bin
         chmod +x gradlew
 
     # ── 5. Point Gradle at the pre-installed Android SDK ─────────────────────
