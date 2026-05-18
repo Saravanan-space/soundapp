@@ -1,0 +1,123 @@
+name: 🔨 Build Sound Booster APK
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Triggers
+# ─────────────────────────────────────────────────────────────────────────────
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:          # ← "Run workflow" button in GitHub UI
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Jobs
+# ─────────────────────────────────────────────────────────────────────────────
+jobs:
+  build:
+    name: Build APK (Debug + Release)
+    runs-on: ubuntu-latest     # GitHub-hosted runner with Android SDK pre-installed
+
+    steps:
+
+    # ── 1. Checkout ──────────────────────────────────────────────────────────
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+
+    # ── 2. Java 17 ───────────────────────────────────────────────────────────
+    - name: ☕ Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    # ── 3. Install Gradle 8.3 globally ───────────────────────────────────────
+    - name: 📦 Install Gradle 8.3
+      run: |
+        cd /tmp
+        wget -q https://services.gradle.org/distributions/gradle-8.3-bin.zip -O gradle.zip
+        unzip -q gradle.zip
+        echo "/tmp/gradle-8.3/bin" >> $GITHUB_PATH
+
+    # ── 4. Generate Gradle wrapper (creates gradlew + wrapper jar) ────────────
+    - name: 🔧 Generate Gradle wrapper
+      run: |
+        gradle wrapper --gradle-version=8.3 --distribution-type=bin
+        chmod +x gradlew
+
+    # ── 5. Point Gradle at the pre-installed Android SDK ─────────────────────
+    - name: 📱 Configure Android SDK path
+      run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+    # ── 6. Create silent default_sound.mp3 (required by R.raw.default_sound) ─
+    #    Generates a valid 3-second silent MPEG-1 Layer3 audio file in Python.
+    - name: 🔇 Create silent default sound (res/raw/default_sound.mp3)
+      run: |
+        python3 - <<'EOF'
+        import os, struct
+
+        # Minimal valid MPEG-1 Layer3 frame header (silent frame, 128 kbps, 44100 Hz, stereo)
+        # sync word (0xFFE0) | MPEG1 | Layer3 | 128kbps | 44100Hz | stereo
+        FRAME_HEADER = bytes([0xFF, 0xFB, 0x90, 0x04])
+        FRAME_DATA   = bytes(413)          # zero-filled frame body
+        FRAME        = FRAME_HEADER + FRAME_DATA
+
+        os.makedirs('app/src/main/res/raw', exist_ok=True)
+        dest = 'app/src/main/res/raw/default_sound.mp3'
+        with open(dest, 'wb') as f:
+            for _ in range(300):           # ≈ 10 seconds of silence @ 30 fps
+                f.write(FRAME)
+
+        size = os.path.getsize(dest)
+        print(f'✅ Created {dest} ({size} bytes)')
+        EOF
+
+    # ── 7. Gradle dependency cache ────────────────────────────────────────────
+    - name: 💾 Cache Gradle packages
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+
+    # ── 8. Build DEBUG APK ────────────────────────────────────────────────────
+    - name: 🏗️ Build Debug APK
+      run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+    # ── 9. Upload DEBUG APK as downloadable artifact ──────────────────────────
+    - name: 📤 Upload Debug APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: sound-booster-debug-${{ github.run_number }}
+        path: app/build/outputs/apk/debug/*.apk
+        retention-days: 30
+        if-no-files-found: error
+
+    # ── 10. Build RELEASE APK (unsigned) ─────────────────────────────────────
+    - name: 🏗️ Build Release APK (unsigned)
+      run: ./gradlew assembleRelease --no-daemon
+
+    # ── 11. Upload RELEASE APK ────────────────────────────────────────────────
+    - name: 📤 Upload Release APK (unsigned)
+      uses: actions/upload-artifact@v4
+      with:
+        name: sound-booster-release-unsigned-${{ github.run_number }}
+        path: app/build/outputs/apk/release/*.apk
+        retention-days: 30
+        if-no-files-found: error
+
+    # ── 12. Print build summary ───────────────────────────────────────────────
+    - name: 📋 Build summary
+      if: success()
+      run: |
+        echo "## ✅ Build Successful!" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "| APK | Path |" >> $GITHUB_STEP_SUMMARY
+        echo "|-----|------|" >> $GITHUB_STEP_SUMMARY
+        find app/build/outputs/apk -name "*.apk" | while read f; do
+          SIZE=$(du -sh "$f" | cut -f1)
+          echo "| $(basename $f) | \`$f\` ($SIZE) |" >> $GITHUB_STEP_SUMMARY
+        done
