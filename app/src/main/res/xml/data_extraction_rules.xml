@@ -2,6 +2,8 @@
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="SoundBoosterPrefs.xml"/>
-        <exclude domain="file" path="." />
     </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="SoundBoosterPrefs.xml"/>
+    </device-transfer>
 </data-extraction-rules>
