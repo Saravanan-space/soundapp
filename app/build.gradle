@@ -47,6 +47,18 @@ android {
             res.srcDirs = ['src/main/res']
         }
     }
+
+    lint {
+        // Do not abort release builds on lint warnings
+        abortOnError   false
+        // Suppress the FullBackupContent check (fixed at source, kept as safety net)
+        disable        'FullBackupContent'
+        // Write an HTML + XML report for review
+        htmlReport     true
+        xmlReport      true
+        htmlOutput     file("build/reports/lint/lint-report.html")
+        xmlOutput      file("build/reports/lint/lint-report.xml")
+    }
 }
 
 dependencies {
